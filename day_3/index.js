@@ -13,10 +13,46 @@ const maxForestSize = forestWidth > forestHeight ? forestWidth : forestHeight;
 console.log({ forestWidth, forestHeight, maxForestSize })
 
 const checkPosition = ({ x, y }) => {
-    const index = ((forestHeight - 1 - y) * (forestWidth + 1)) + x;
+    if(x > forestWidth || y > forestHeight) return null;
+    const index = (forestWidth + 1) * (forestHeight - y + - 1) + x
     return input[index];
 }
 
+const indexToPosition = (index) => ({
+    y: forestHeight - Math.floor(index / (forestWidth + 1)) - 1,
+    x: index % (forestWidth + 1)
+})
+
+
+const potentialTopLeftCorners = [];
+
+for(let i = 0; i < input.length; i++){
+    if(input[i] == "\n") continue;
+    
+    if(input[i] == "#"){
+        const topLeftCornerPosition = indexToPosition(i);
+        const potentialTopLeftCorner = {
+            ...topLeftCornerPosition,
+            potentialTopRightCorners: []
+        };
+
+        for(let toRight = topLeftCornerPosition.x + 1; toRight <= topLeftCornerPosition.x + maxForestSize; toRight++){
+            for(let toBottom = topLeftCornerPosition.y - 1; toBottom >= 0; toBottom--){
+                if(checkPosition({x: toRight, y: toBottom}) === "#"){
+                    potentialTopLeftCorner.potentialTopRightCorners.push({x: toRight, y: toBottom});
+                }
+            }
+        }
+
+        potentialTopLeftCorners.push(potentialTopLeftCorner);
+    }
+}
+// console.log(checkPosition({x:0, y:0}))
+// console.log(checkPosition({x:0, y:4}))
+// console.log(checkPosition({x:6, y:2}))
+console.log(potentialTopLeftCorners)
+
+return;
 const getSquaresFor = (topLeftCornerPositon) => {
     const squares = [];
 
@@ -25,16 +61,20 @@ const getSquaresFor = (topLeftCornerPositon) => {
         potentialSquareSize < maxForestSize;
         potentialSquareSize++
     ) {
+
+        const allPotentialTopRightCorners = [];
+
+
         for (let rotateStep = 0; rotateStep < potentialSquareSize; rotateStep++) {
-            if (rotateStep != 0) continue;
+            // if (rotateStep != 0) continue;
 
             if(topLeftCornerPositon.x + potentialSquareSize >= forestWidth) continue;
             if(topLeftCornerPositon.y - potentialSquareSize < 0) continue;
 
             let topRightCornerPosition = {
                 // rotateStep,
-                x: topLeftCornerPositon.x + potentialSquareSize,
-                y: topLeftCornerPositon.y
+                x: topLeftCornerPositon.x + potentialSquareSize - rotateStep,
+                y: topLeftCornerPositon.y - rotateStep
             }
 
             let bottomRightCornerPosition = {
@@ -45,14 +85,14 @@ const getSquaresFor = (topLeftCornerPositon) => {
 
             let bottomLeftCornerPosition = {
                 // rotateStep,
-                x: topLeftCornerPositon.x,
-                y: topLeftCornerPositon.y - potentialSquareSize
+                x: topLeftCornerPositon.x - rotateStep,
+                y: topLeftCornerPositon.y - potentialSquareSize + rotateStep
             }
 
             if (![
                 checkPosition(topLeftCornerPositon) === "#",
                 checkPosition(topRightCornerPosition) === "#",
-                checkPosition(bottomRightCornerPosition) === "#",
+                // checkPosition(bottomRightCornerPosition) === "#",
                 checkPosition(bottomLeftCornerPosition) === "#",
             ].includes(false)) {
                 squares.push({
