@@ -121,14 +121,12 @@ const getNeighbours = (value) => {
 
 const reachables = new Set();
 
-const isReachableFrom = (start, target) => {
+const calcAllReachables = (start) => {
     const openSet = [start];
     const closedSet = [];
 
     while (openSet.length > 0) {
         const currentNode = openSet.shift();
-
-        if (currentNode === target) return true;
 
         closedSet.push(currentNode);
 
@@ -144,31 +142,14 @@ const isReachableFrom = (start, target) => {
     return false;
 }
 
-let sum = 0;
-
 console.time('time')
-const notReachables = new Set();
+calcAllReachables(0)
 
-for (let i = 9999; i >= 0; i--) {
-    console.log("i", i)
-    if (notReachables.has(i)) {
-        continue;
-    }
-    if (reachables.has(i)) {
-        sum += i;
-        continue
-    }
-    if (isReachableFrom(0, i)) {
-        sum += i;
-    } else {
-        notReachables.add(i)
-    };
-}
+console.log(Array.from(reachables).reduce((prev, next) => {
+    return prev + next
+}, 0))
 
 console.timeEnd('time')
-
-
-console.log(sum)
 
 // tests
 
