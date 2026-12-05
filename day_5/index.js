@@ -119,6 +119,8 @@ const getNeighbours = (value) => {
     return Array.from(neighbours);
 }
 
+const reachables = new Set();
+
 const isReachableFrom = (start, target) => {
     const openSet = [start];
     const closedSet = [];
@@ -132,6 +134,7 @@ const isReachableFrom = (start, target) => {
 
         const neighbours = getNeighbours(currentNode).filter((n) => n !== currentNode);
         neighbours.forEach(n => {
+            reachables.add(n)
             if (!openSet.includes(n) && !closedSet.includes(n)) {
                 openSet.push(n);
             }
@@ -144,12 +147,22 @@ const isReachableFrom = (start, target) => {
 let sum = 0;
 
 console.time('time')
+const notReachables = new Set();
 
-for (let i = 0; String(i).length <= MAX_DIGITS; i++) {
-    if(i%100 === 0){
-        console.log("i", i)
+for (let i = 9999; i >= 0; i--) {
+    console.log("i", i)
+    if (notReachables.has(i)) {
+        continue;
     }
-    if(isReachableFrom(0, i)) sum += i;
+    if (reachables.has(i)) {
+        sum += i;
+        continue
+    }
+    if (isReachableFrom(0, i)) {
+        sum += i;
+    } else {
+        notReachables.add(i)
+    };
 }
 
 console.timeEnd('time')
